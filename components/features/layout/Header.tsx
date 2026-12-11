@@ -1,61 +1,22 @@
 'use client';
 
-import { Moon, Sun, LogOut } from 'lucide-react';
-import { useTheme } from 'next-themes';
-import { Suspense, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
+import { Suspense } from 'react';
+import { usePathname } from 'next/navigation';
 import { MonthPicker } from './MonthPicker';
-import { useAuth } from '@/providers/auth-provider';
+
+/** Rotas que já trazem o seletor de mês no próprio cabeçalho (`PageHeader`). */
+const ROTAS_COM_CABECALHO_PROPRIO = ['/inicio', '/lancamentos'];
 
 export function Header() {
-  const { theme, setTheme } = useTheme();
-  const { usuario, logout } = useAuth();
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const pathname = usePathname();
 
-  async function handleLogout() {
-    setIsLoggingOut(true);
-    try {
-      await logout();
-    } finally {
-      setIsLoggingOut(false);
-    }
-  }
+  if (ROTAS_COM_CABECALHO_PROPRIO.some((rota) => pathname.startsWith(rota))) return null;
 
   return (
-    <header className="flex h-16 items-center justify-between border-b bg-card px-4">
-      <div className="flex items-center gap-2">
-        <Suspense>
-          <MonthPicker />
-        </Suspense>
-      </div>
-      <div className="flex items-center gap-2">
-        {usuario && (
-          <span className="hidden text-sm text-muted-foreground sm:inline">
-            {usuario.nome}
-          </span>
-        )}
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-          aria-label="Alternar tema"
-        >
-          <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-          <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-        </Button>
-        {usuario && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={handleLogout}
-            disabled={isLoggingOut}
-            aria-label="Sair"
-          >
-            {isLoggingOut ? <Spinner size="sm" /> : <LogOut className="h-4 w-4" />}
-          </Button>
-        )}
-      </div>
+    <header className="flex h-16 items-center justify-end border-b bg-card px-6">
+      <Suspense>
+        <MonthPicker />
+      </Suspense>
     </header>
   );
 }

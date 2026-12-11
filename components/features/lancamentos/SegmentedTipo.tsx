@@ -3,12 +3,15 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import type { TipoLancamento } from '@/lib/lancamentos/constants';
+import { formatCurrency } from '@/lib/utils';
 
 interface SegmentedTipoProps {
   tipo: TipoLancamento;
+  /** Desktop: total do mês ao lado de cada rótulo. */
+  totais?: Partial<Record<TipoLancamento, number>>;
 }
 
-export function SegmentedTipo({ tipo }: SegmentedTipoProps) {
+export function SegmentedTipo({ tipo, totais }: SegmentedTipoProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -22,14 +25,18 @@ export function SegmentedTipo({ tipo }: SegmentedTipoProps) {
     router.replace(`${pathname}?${params.toString()}`);
   }
 
+  const rotulo = (texto: string, valor: number | undefined) =>
+    valor === undefined ? texto : `${texto} · ${formatCurrency(valor)}`;
+
   return (
     <SegmentedControl<TipoLancamento>
       aria-label="Tipo de lançamento"
+      className="[&>button]:whitespace-nowrap"
       value={tipo}
       onValueChange={handleChange}
       options={[
-        { value: 'despesa', label: 'Despesas' },
-        { value: 'receita', label: 'Receitas' },
+        { value: 'despesa', label: rotulo('Despesas', totais?.despesa) },
+        { value: 'receita', label: rotulo('Receitas', totais?.receita) },
       ]}
     />
   );

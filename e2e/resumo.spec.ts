@@ -17,10 +17,12 @@ test('totais do resumo refletem receita e despesa criadas', async ({ page }) => 
 
   await page.goto('/inicio');
 
-  const card = (titulo: string) =>
-    page.getByText(titulo, { exact: true }).locator('xpath=../..');
+  const resumo = page.getByRole('region', { name: 'Resumo do mês' });
 
-  await expect(card('Total Receitas')).toContainText('1.000,00');
-  await expect(card('Total Despesas')).toContainText('250,00');
-  await expect(card('Saldo')).toContainText('750,00');
+  await expect(resumo).toContainText(/Para onde vai a receita de R\$\s*1\.000,00/);
+  await expect(resumo).toContainText('25% comprometido');
+  await expect(resumo.getByText(/R\$\s*250,00/)).toBeVisible();
+  // Sem meta, o saldo inteiro está livre: aparece no destaque e na legenda.
+  await expect(resumo.getByText(/R\$\s*750,00/)).toHaveCount(2);
+  await expect(resumo.getByRole('link', { name: 'Definir meta' })).toBeVisible();
 });

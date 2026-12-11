@@ -9,5 +9,5 @@ export const EvolucaoDesktop = dynamic(
     import('@/components/features/resumo/EvolucaoAnualChart').then(
       (m) => m.EvolucaoAnualChart
     ),
-  { ssr: false, loading: () => <Skeleton className="h-[300px] w-full" /> }
+  { ssr: false, loading: () => <Skeleton className="h-full w-full" /> }
 );

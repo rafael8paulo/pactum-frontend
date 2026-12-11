@@ -82,7 +82,7 @@ export function SetupChecklist({ competencia }: SetupChecklistProps) {
       >
         <div className="h-full bg-brand" style={{ width: `${(completed / total) * 100}%` }} />
       </div>
-      <ul className="mt-2 space-y-1">
+      <ul className="mt-2 space-y-1 lg:grid lg:grid-cols-3 lg:gap-2 lg:space-y-0">
         {steps.map((step) => (
           <li key={step.id}>{renderStep(step)}</li>
         ))}

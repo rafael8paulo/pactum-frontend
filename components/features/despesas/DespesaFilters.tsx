@@ -48,7 +48,7 @@ export function DespesaFilters() {
   return (
     <div className="flex gap-3">
       <Select value={currentStatus} onValueChange={(v) => updateParam('status', v)}>
-        <SelectTrigger className="w-40">
+        <SelectTrigger aria-label="Status" className="h-11 w-40 rounded-xl bg-card">
           <SelectValue placeholder="Status" />
         </SelectTrigger>
         <SelectContent>
@@ -62,7 +62,7 @@ export function DespesaFilters() {
       </Select>
 
       <Select value={currentCategoria} onValueChange={(v) => updateParam('categoria', v)}>
-        <SelectTrigger className="w-48">
+        <SelectTrigger aria-label="Categoria" className="h-11 w-48 rounded-xl bg-card">
           <SelectValue placeholder="Categoria" />
         </SelectTrigger>
         <SelectContent>
