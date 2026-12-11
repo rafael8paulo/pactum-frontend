@@ -18,8 +18,8 @@ export class LancamentosPage {
   /** `valor` em reais, ex.: '123,45' (o campo é uma máscara que só lê dígitos). */
   async criar(tipo: TipoLancamento, descricao: string, valor: string) {
     const rotulo = tipo === 'despesa' ? 'Nova Despesa' : 'Nova Receita';
-    // Com a lista vazia o estado vazio repete a ação; o botão do cabeçalho vem primeiro.
-    await this.page.getByRole('button', { name: rotulo }).first().click();
+    // O botão da Sidebar abre já no tipo da tela atual.
+    await this.page.getByRole('button', { name: 'Novo lançamento' }).click();
     const dialogo = this.page.getByRole('dialog', { name: rotulo });
     await dialogo.getByLabel('Descrição').fill(descricao);
     await dialogo.getByLabel('Valor (R$)').fill(valor);

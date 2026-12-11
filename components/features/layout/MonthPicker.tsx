@@ -21,7 +21,7 @@ export function MonthPicker() {
   }
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex shrink-0 items-center gap-1 rounded-xl border bg-card p-0.5">
       <Button
         variant="ghost"
         size="icon"
@@ -30,7 +30,7 @@ export function MonthPicker() {
       >
         <ChevronLeft className="h-4 w-4" />
       </Button>
-      <span className="min-w-[140px] text-center text-sm font-medium capitalize">
+      <span className="inline-block min-w-[140px] text-center text-sm font-semibold first-letter:uppercase">
         {formatCompetencia(competencia)}
       </span>
       <Button

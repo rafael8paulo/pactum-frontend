@@ -6,7 +6,7 @@ import { uniqueText } from './support/unique';
 // Usuário próprio e vazio: o progresso da meta depende do saldo exato do mês.
 test.use({ storageState: { cookies: [], origins: [] } });
 
-// Mobile (SaldoHero) e desktop (ResumoCards) coexistem no DOM; só um está visível.
+// Mobile (SaldoHero) e desktop (SaldoDesktop) coexistem no DOM; só um está visível.
 const visivel = (page: Page, texto: string | RegExp) =>
   page.getByText(texto).locator('visible=true');
 

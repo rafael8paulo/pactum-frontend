@@ -247,7 +247,7 @@ docker compose -f ../docker-compose.local.yml down -v
 
 ### Armadilhas ao escrever specs
 
-- **Desktop e mobile coexistem no DOM:** em `/inicio` o `SaldoHero` (mobile) e o `ResumoCards` (desktop) são renderizados juntos e um é escondido por CSS. `getByText` pode achar 2 elementos (strict mode) — use `.locator('visible=true')` (ver `visivel()` em `e2e/metas-economia.spec.ts`).
+- **Desktop e mobile coexistem no DOM:** em `/inicio` o `SaldoHero` (mobile) e o `SaldoDesktop` (desktop) são renderizados juntos e um é escondido por CSS. `getByText` pode achar 2 elementos (strict mode) — use `.locator('visible=true')` (ver `visivel()` em `e2e/metas-economia.spec.ts`).
 - **O mobile não tem os botões "Nova Despesa/Nova Receita"** (lançamento por sheet de adição rápida). Em `*.mobile.spec.ts` crie dados de apoio pela API (`e2e/support/api.ts`: `criarDespesaViaApi`, `criarReceitaViaApi`, usando `page.request` quando o spec tem usuário próprio).
 - Specs que dependem de totais exatos usam usuário próprio e vazio: `test.use({ storageState: { cookies: [], origins: [] } })` + `cadastrarELogar(page)`.
 - Valores em BRL saem com espaço não separável (`R$ 400,00`): use regex com `\s` (`/-R\$\s*400,00/`).
