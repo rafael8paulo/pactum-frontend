@@ -32,6 +32,21 @@ test.describe('autenticação', () => {
     await expect(page.getByText('Este email já está cadastrado.')).toBeVisible();
   });
 
+  test('redirect para outro domínio é ignorado no login', async ({ page }) => {
+    const email = uniqueEmail();
+    const cadastro = new CadastroPage(page);
+    await cadastro.goto();
+    expect(await cadastro.cadastrar('Redirect', email, SENHA_TESTE)).toBe(201);
+    await page.context().clearCookies();
+
+    for (const malicioso of ['/\\evil.example', '/.//evil.example']) {
+      await page.goto(`/login?redirect=${encodeURIComponent(malicioso)}`);
+      await new LoginPage(page).login(email, SENHA_TESTE);
+      await expect(page).toHaveURL(/\/inicio$/);
+      await page.context().clearCookies();
+    }
+  });
+
   test('logout volta ao estado não autenticado', async ({ page }) => {
     await cadastrarELogar(page, 'Usuário Logout');
 
