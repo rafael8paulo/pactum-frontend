@@ -28,6 +28,21 @@ import type { FrequenciaCobranca } from '@/types/conta-recorrente';
 
 const COMPETENCIA_REGEX = /^\d{4}-\d{2}$/;
 const NENHUMA_FORMA_PAGAMENTO = 'nenhuma';
+// Mesmos limites da API (ContaRecorrente.validarLimiteDeVigencia).
+const VIGENCIA_MINIMA = '2000-01';
+const VIGENCIA_MAXIMA = '2100-12';
+const MAXIMO_COMPETENCIAS_VIGENCIA = 600;
+const MENSAGEM_FORA_DO_INTERVALO = `Competência deve estar entre ${VIGENCIA_MINIMA} e ${VIGENCIA_MAXIMA}`;
+
+function dentroDoIntervalo(competencia: string): boolean {
+  return competencia >= VIGENCIA_MINIMA && competencia <= VIGENCIA_MAXIMA;
+}
+
+function contarCompetencias(inicio: string, fim: string): number {
+  const [anoInicio, mesInicio] = inicio.split('-').map(Number);
+  const [anoFim, mesFim] = fim.split('-').map(Number);
+  return (anoFim - anoInicio) * 12 + (mesFim - mesInicio) + 1;
+}
 
 const contaRecorrenteSchema = z
   .object({
@@ -48,7 +63,10 @@ const contaRecorrenteSchema = z
       .min(1, 'Dia deve ser entre 1 e 31')
       .max(31, 'Dia deve ser entre 1 e 31')
       .optional(),
-    competenciaInicio: z.string().regex(COMPETENCIA_REGEX, 'Formato: AAAA-MM'),
+    competenciaInicio: z
+      .string()
+      .regex(COMPETENCIA_REGEX, 'Formato: AAAA-MM')
+      .refine((v) => !COMPETENCIA_REGEX.test(v) || dentroDoIntervalo(v), MENSAGEM_FORA_DO_INTERVALO),
     competenciaFim: z.string().optional(),
     frequencia: z.enum(['SEMANAL', 'MENSAL', 'TRIMESTRAL', 'ANUAL'] as [
       FrequenciaCobranca,
@@ -69,6 +87,20 @@ const contaRecorrenteSchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: 'Competência fim deve ser igual ou posterior à competência início',
+          path: ['competenciaFim'],
+        });
+      } else if (!dentroDoIntervalo(data.competenciaFim)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: MENSAGEM_FORA_DO_INTERVALO,
+          path: ['competenciaFim'],
+        });
+      } else if (
+        contarCompetencias(data.competenciaInicio, data.competenciaFim) > MAXIMO_COMPETENCIAS_VIGENCIA
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `A vigência deve ter no máximo ${MAXIMO_COMPETENCIAS_VIGENCIA} meses`,
           path: ['competenciaFim'],
         });
       }

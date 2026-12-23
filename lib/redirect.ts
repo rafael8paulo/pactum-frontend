@@ -1,9 +1,22 @@
+// Origem fictícia: só serve para resolver o caminho como o navegador faria.
+const BASE_INTERNA = 'http://interno.invalid';
+
 /** Aceita só caminhos internos — evita open redirect via `?redirect=`. */
 export function safeInternalPath(path: string | null | undefined): string | null {
-  if (!path || !path.startsWith('/') || path.startsWith('//') || path.startsWith('/login')) {
+  if (!path || !path.startsWith('/')) return null;
+
+  let url: URL;
+  try {
+    url = new URL(path, BASE_INTERNA);
+  } catch {
     return null;
   }
-  return path;
+
+  // `/\\host` muda a origem; `/.//host` mantém a origem, mas vira `//host` no caminho.
+  const saiDaAplicacao = url.origin !== BASE_INTERNA || url.pathname.startsWith('//');
+  if (saiDaAplicacao || url.pathname.startsWith('/login')) return null;
+
+  return url.pathname + url.search + url.hash;
 }
 
 /** Destino pós-login: rota pretendida (`?redirect=`) ou `/inicio`. Só no browser. */
