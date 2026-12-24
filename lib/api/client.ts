@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { clearFinancialCache } from '@/lib/query-client';
 import { instalarCsrf } from '@/lib/api/csrf';
+import { getLoginPath } from '@/lib/redirect';
 
 export const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
@@ -19,11 +20,9 @@ api.interceptors.response.use(
     const url: string = error.config?.url ?? '';
     if (error.response?.status === 401 && !url.includes('/auth/')) {
       clearFinancialCache();
-      const { pathname, search } = window.location;
-      const destino = pathname.startsWith('/login')
-        ? '/login'
-        : `/login?redirect=${encodeURIComponent(pathname + search)}`;
-      window.location.href = destino;
+      // Um 401 atrasado, já no login, não pode recarregar a página nem perder o destino.
+      const destino = getLoginPath();
+      if (destino) window.location.href = destino;
     }
     return Promise.reject(error);
   }

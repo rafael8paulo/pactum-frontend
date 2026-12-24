@@ -11,10 +11,12 @@ import {
   useQuickAdd,
 } from '@/components/features/lancamentos/QuickAddProvider';
 import { QuickAddSheet } from '@/components/features/lancamentos/QuickAddSheet';
+import { useAuth } from '@/providers/auth-provider';
 import { ProtectedRoute } from '@/components/ui/protected-route';
 
 function DashboardShell({ children }: { children: React.ReactNode }) {
   const { openQuickAdd } = useQuickAdd();
+  const { usuario } = useAuth();
 
   return (
     <div className="flex h-dvh overflow-hidden">
@@ -32,13 +34,13 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
           <MobileHeader />
         </div>
         <main className="flex-1 overflow-y-auto bg-background pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
-          {children}
+          <ProtectedRoute>{children}</ProtectedRoute>
         </main>
       </div>
 
       {/* Mobile: tab bar fixa */}
       <div className="md:hidden">
-        <MobileTabBar onCreate={openQuickAdd} />
+        <MobileTabBar onCreate={openQuickAdd} createDisabled={usuario === null} />
       </div>
       <QuickAddSheet />
     </div>
@@ -51,12 +53,10 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <ProtectedRoute>
-      <Suspense>
-        <QuickAddProvider>
-          <DashboardShell>{children}</DashboardShell>
-        </QuickAddProvider>
-      </Suspense>
-    </ProtectedRoute>
+    <Suspense>
+      <QuickAddProvider>
+        <DashboardShell>{children}</DashboardShell>
+      </QuickAddProvider>
+    </Suspense>
   );
 }
