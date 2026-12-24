@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { contaRecorrenteApi } from '@/lib/api/contas-recorrentes';
 import { getErrorMessage } from '@/lib/api/error';
 import { ONBOARDING_KEY } from '@/hooks/useOnboardingStatus';
+import type { QueryClient } from '@tanstack/react-query';
 import type {
   CadastrarContaRecorrenteRequest,
   EditarContaRecorrenteRequest,
@@ -15,6 +16,13 @@ import type {
   ListaProximasCobrancasResponse,
   ListaHistoricoValorResponse,
 } from '@/types/resumo-assinaturas';
+
+/** Gerar lançamentos muda despesas, saldo e meta: tudo que depende deles é buscado de novo. */
+function invalidarAposGeracao(queryClient: QueryClient) {
+  for (const chave of ['despesas', 'resumo', 'metas-economia', 'contas-recorrentes']) {
+    queryClient.invalidateQueries({ queryKey: [chave] });
+  }
+}
 
 export function useContasRecorrentes(filters?: ContaRecorrenteFilters) {
   return useQuery<ListaContasRecorrentesResponse>({
@@ -97,10 +105,7 @@ export function useGerarLancamentosRecorrentes() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (competencia: string) => contaRecorrenteApi.gerar(competencia),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['contas-recorrentes'] });
-      queryClient.invalidateQueries({ queryKey: ['despesas'] });
-    },
+    onSuccess: () => invalidarAposGeracao(queryClient),
     onError: (error) => {
       toast.error(getErrorMessage(error));
     },
@@ -111,9 +116,7 @@ export function useGerarLoteLancamentosRecorrentes() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (contaRecorrenteId: string) => contaRecorrenteApi.gerarTodos(contaRecorrenteId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['despesas'] });
-    },
+    onSuccess: () => invalidarAposGeracao(queryClient),
     onError: (error) => {
       toast.error(getErrorMessage(error));
     },
