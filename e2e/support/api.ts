@@ -39,3 +39,34 @@ export async function criarReceitaViaApi(
 ) {
   await criarViaApi(request, 'receitas', { categoria: 'SALARIO', ...dados });
 }
+
+/** Competência `deslocamento` meses à frente (ou atrás, se negativo) da atual, em AAAA-MM. */
+export function competenciaRelativa(deslocamento: number): string {
+  const hoje = new Date();
+  const data = new Date(hoje.getFullYear(), hoje.getMonth() + deslocamento, 1);
+  return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}`;
+}
+
+export async function criarContaRecorrenteViaApi(
+  request: APIRequestContext,
+  dados: { descricao: string; valorPadrao: number; competenciaInicio: string }
+) {
+  const resposta = await request.post(`${API_URL}/api/v1/contas-recorrentes`, {
+    headers: await cabecalhoCsrf(request),
+    data: { categoria: 'OUTROS', dataBaseCobranca: `${dados.competenciaInicio}-05`, ...dados },
+  });
+  if (!resposta.ok()) {
+    throw new Error(`Falha ao criar conta recorrente: ${resposta.status()} ${await resposta.text()}`);
+  }
+  return (await resposta.json()) as { id: string };
+}
+
+export async function gerarTodosViaApi(request: APIRequestContext, contaRecorrenteId: string) {
+  const resposta = await request.post(
+    `${API_URL}/api/v1/contas-recorrentes/${contaRecorrenteId}/gerar-todos`,
+    { headers: await cabecalhoCsrf(request) }
+  );
+  if (!resposta.ok()) {
+    throw new Error(`Falha ao gerar lançamentos: ${resposta.status()} ${await resposta.text()}`);
+  }
+}
