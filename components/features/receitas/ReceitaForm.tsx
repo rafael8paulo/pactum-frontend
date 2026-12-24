@@ -3,6 +3,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { competenciaSchema, textoObrigatorio, valorSchema } from '@/lib/validacao';
 import {
   Form,
   FormControl,
@@ -25,15 +26,15 @@ import { Spinner } from '@/components/ui/spinner';
 import type { CategoriaReceita } from '@/types/receita';
 
 export const receitaSchema = z.object({
-  descricao: z.string().min(1, 'Descrição é obrigatória'),
-  valor: z.number().positive('Valor deve ser maior que zero'),
+  descricao: textoObrigatorio('Descrição é obrigatória'),
+  valor: valorSchema,
   categoria: z.enum([
     'SALARIO',
     'FREELANCE',
     'INVESTIMENTO',
     'OUTROS',
   ] as [CategoriaReceita, ...CategoriaReceita[]]),
-  competencia: z.string().regex(/^\d{4}-\d{2}$/, 'Formato: AAAA-MM'),
+  competencia: competenciaSchema,
 });
 
 export type ReceitaFormValues = z.infer<typeof receitaSchema>;

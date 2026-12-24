@@ -3,6 +3,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { competenciaSchema, textoObrigatorio, valorSchema } from '@/lib/validacao';
 import {
   Form,
   FormControl,
@@ -17,9 +18,9 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
 const patrimonioSchema = z.object({
-  descricao: z.string().min(1, 'Descrição é obrigatória'),
-  valor: z.number().positive('Valor deve ser maior que zero'),
-  competencia: z.string().regex(/^\d{4}-\d{2}$/, 'Formato: AAAA-MM'),
+  descricao: textoObrigatorio('Descrição é obrigatória'),
+  valor: valorSchema,
+  competencia: competenciaSchema,
 });
 
 export type PatrimonioFormValues = z.infer<typeof patrimonioSchema>;
