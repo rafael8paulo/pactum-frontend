@@ -2,7 +2,10 @@
 
 import { createContext, useContext, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 import { authApi } from '@/lib/api/auth';
+import { descartarCsrf } from '@/lib/api/client';
+import { encerrarSessao, verificarSessao } from '@/lib/sessao';
 import { clearFinancialCache } from '@/lib/query-client';
 import { getPostLoginPath } from '@/lib/redirect';
 import type { Usuario, LoginRequest, CadastroRequest } from '@/types/auth';
@@ -23,15 +26,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    authApi
-      .me()
-      .then((u) => setUsuario(u))
-      .catch(() => setUsuario(null))
+    verificarSessao(authApi.me, clearFinancialCache)
+      .then(setUsuario)
       .finally(() => setIsLoading(false));
   }, []);
 
   async function login(data: LoginRequest) {
     const u = await authApi.login(data);
+    descartarCsrf(); // o token muda com a sessão
     clearFinancialCache(); // nunca herda cache de outra sessão
     setUsuario(u);
     router.push(getPostLoginPath());
@@ -39,15 +41,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   async function cadastro(data: CadastroRequest) {
     const u = await authApi.cadastro(data);
+    descartarCsrf();
     clearFinancialCache();
     setUsuario(u);
     router.push('/inicio');
   }
 
   async function logout() {
-    await authApi.logout();
     // dados financeiros não podem sobreviver à sessão no dispositivo
-    clearFinancialCache();
+    await encerrarSessao(authApi.logout, clearFinancialCache, () =>
+      toast.error('Não foi possível encerrar a sessão no servidor. Ela pode continuar ativa.')
+    );
+    descartarCsrf();
     setUsuario(null);
     router.push('/login');
   }

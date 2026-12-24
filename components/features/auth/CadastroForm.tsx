@@ -3,6 +3,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { emailSchema, nomeSchema, senhaNovaSchema } from '@/lib/validacao';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { useAuth } from '@/providers/auth-provider';
@@ -14,9 +15,9 @@ import { Spinner } from '@/components/ui/spinner';
 
 const cadastroSchema = z
   .object({
-    nome: z.string().min(2, 'Nome obrigatório'),
-    email: z.string().email('Email inválido'),
-    senha: z.string().min(6, 'Mínimo 6 caracteres'),
+    nome: nomeSchema,
+    email: emailSchema,
+    senha: senhaNovaSchema,
     confirmarSenha: z.string(),
   })
   .refine((data) => data.senha === data.confirmarSenha, {

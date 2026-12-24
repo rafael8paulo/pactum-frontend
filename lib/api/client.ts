@@ -1,11 +1,15 @@
 import axios from 'axios';
 import { clearFinancialCache } from '@/lib/query-client';
+import { instalarCsrf } from '@/lib/api/csrf';
 
 export const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
   headers: { 'Content-Type': 'application/json' },
   withCredentials: true,
 });
+
+/** Descarta o token CSRF guardado; chamar quando a sessão muda (login e logout). */
+export const descartarCsrf = instalarCsrf(api);
 
 // Sessão inválida em endpoint não-auth: purga o cache financeiro e vai ao login,
 // preservando a rota pretendida. Falha de rede (sem `response`) NUNCA redireciona.

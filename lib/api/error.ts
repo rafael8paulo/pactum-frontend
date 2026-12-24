@@ -19,6 +19,7 @@ export function getErrorMessage(
       case 403: return 'Você não tem permissão para realizar esta ação.';
       case 404: return 'Registro não encontrado.';
       case 409: return 'Já existe um registro com esses dados.';
+      case 429: return 'Muitas tentativas. Aguarde alguns minutos e tente novamente.';
       case 500: return 'Erro interno do servidor. Tente novamente mais tarde.';
     }
   }

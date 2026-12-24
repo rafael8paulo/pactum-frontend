@@ -3,6 +3,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { COMPETENCIA_REGEX, textoObrigatorio, valorSchema } from '@/lib/validacao';
 import {
   Form,
   FormControl,
@@ -26,7 +27,6 @@ import { useFormasPagamento } from '@/hooks/useFormasPagamento';
 import type { CategoriaDespesa } from '@/types/despesa';
 import type { FrequenciaCobranca } from '@/types/conta-recorrente';
 
-const COMPETENCIA_REGEX = /^\d{4}-\d{2}$/;
 const NENHUMA_FORMA_PAGAMENTO = 'nenhuma';
 // Mesmos limites da API (ContaRecorrente.validarLimiteDeVigencia).
 const VIGENCIA_MINIMA = '2000-01';
@@ -46,8 +46,8 @@ function contarCompetencias(inicio: string, fim: string): number {
 
 const contaRecorrenteSchema = z
   .object({
-    descricao: z.string().min(1, 'Descrição é obrigatória'),
-    valorPadrao: z.number().positive('Valor deve ser maior que zero'),
+    descricao: textoObrigatorio('Descrição é obrigatória'),
+    valorPadrao: valorSchema,
     categoria: z.enum([
       'FINANCIAMENTO',
       'CARTAO_CREDITO',

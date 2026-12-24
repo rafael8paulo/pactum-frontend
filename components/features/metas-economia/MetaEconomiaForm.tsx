@@ -3,6 +3,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { valorSchema } from '@/lib/validacao';
 import {
   Form,
   FormControl,
@@ -17,7 +18,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { useDefinirMeta } from '@/hooks/useMetasEconomia';
 
 const metaSchema = z.object({
-  valor: z.number().positive('Valor deve ser maior que zero'),
+  valor: valorSchema,
 });
 
 type MetaFormValues = z.infer<typeof metaSchema>;

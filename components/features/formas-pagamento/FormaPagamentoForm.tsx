@@ -3,6 +3,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { textoObrigatorio } from '@/lib/validacao';
 import {
   Form,
   FormControl,
@@ -24,7 +25,7 @@ import { Spinner } from '@/components/ui/spinner';
 import type { TipoFormaPagamento } from '@/types/forma-pagamento';
 
 const formaPagamentoSchema = z.object({
-  nome: z.string().min(1, 'Nome é obrigatório'),
+  nome: textoObrigatorio('Nome é obrigatório'),
   tipo: z.enum([
     'CARTAO_CREDITO',
     'CARTAO_DEBITO',
