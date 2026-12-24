@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { contaRecorrenteApi } from '@/lib/api/contas-recorrentes';
 import { getErrorMessage } from '@/lib/api/error';
+import { ONBOARDING_KEY } from '@/hooks/useOnboardingStatus';
 import type {
   CadastrarContaRecorrenteRequest,
   EditarContaRecorrenteRequest,
@@ -28,6 +29,7 @@ export function useCadastrarContaRecorrente() {
     mutationFn: (data: CadastrarContaRecorrenteRequest) => contaRecorrenteApi.cadastrar(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['contas-recorrentes'] });
+      queryClient.invalidateQueries({ queryKey: ONBOARDING_KEY });
       toast.success('Conta recorrente cadastrada com sucesso.');
     },
     onError: (error) => {
@@ -82,6 +84,7 @@ export function useRemoverContaRecorrente() {
     mutationFn: (id: string) => contaRecorrenteApi.remover(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['contas-recorrentes'] });
+      queryClient.invalidateQueries({ queryKey: ONBOARDING_KEY });
       toast.success('Conta recorrente removida.');
     },
     onError: (error) => {

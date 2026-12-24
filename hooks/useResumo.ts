@@ -9,10 +9,16 @@ export function useResumoMensal(competencia: string) {
   });
 }
 
-export function useHistoricoAnual(ano: number, options?: { enabled?: boolean }) {
+export function useHistoricoAnual(ano: number) {
   return useQuery<HistoricoAnualResponse>({
     queryKey: ['resumo', 'anual', ano],
     queryFn: () => resumoApi.anual(ano),
-    enabled: options?.enabled ?? true,
+  });
+}
+
+export function useSerieMensal(de: string, ate: string) {
+  return useQuery<ResumoMensal[]>({
+    queryKey: ['resumo', 'serie', de, ate],
+    queryFn: () => resumoApi.serie(de, ate),
   });
 }
