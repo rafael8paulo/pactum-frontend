@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Landmark, Receipt, Repeat, Target, Wallet } from 'lucide-react';
+import { Home, Landmark, Receipt, Repeat, Send, Target, Wallet } from 'lucide-react';
 import { NovoLancamentoDialog } from '@/components/features/lancamentos/NovoLancamentoDialog';
 import { cn } from '@/lib/utils';
 import { SidebarUsuario } from './SidebarUsuario';
@@ -14,6 +14,7 @@ const navItems = [
   { href: '/mais/patrimonio', label: 'Patrimônio', icon: Wallet },
   { href: '/mais/metas-economia', label: 'Metas de economia', icon: Target },
   { href: '/mais/formas-pagamento', label: 'Formas de pagamento', icon: Landmark },
+  { href: '/mais/telegram', label: 'Telegram', icon: Send },
 ];
 
 export function Sidebar() {
