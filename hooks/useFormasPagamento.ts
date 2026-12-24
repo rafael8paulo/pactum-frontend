@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { formaPagamentoApi } from '@/lib/api/formas-pagamento';
 import { getErrorMessage } from '@/lib/api/error';
+import { ONBOARDING_KEY } from '@/hooks/useOnboardingStatus';
 import type {
   CadastrarFormaPagamentoRequest,
   EditarFormaPagamentoRequest,
@@ -21,6 +22,7 @@ export function useCadastrarFormaPagamento() {
     mutationFn: (data: CadastrarFormaPagamentoRequest) => formaPagamentoApi.cadastrar(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['formas-pagamento'] });
+      queryClient.invalidateQueries({ queryKey: ONBOARDING_KEY });
       toast.success('Forma de pagamento cadastrada com sucesso.');
     },
     onError: (error) => {
@@ -51,6 +53,7 @@ export function useRemoverFormaPagamento() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['formas-pagamento'] });
       queryClient.invalidateQueries({ queryKey: ['contas-recorrentes'] });
+      queryClient.invalidateQueries({ queryKey: ONBOARDING_KEY });
       toast.success('Forma de pagamento removida.');
     },
     onError: (error) => {

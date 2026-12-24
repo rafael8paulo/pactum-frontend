@@ -1,6 +1,6 @@
 'use client';
 
-import { useHistoricoAnual } from '@/hooks/useResumo';
+import { useSerieMensal } from '@/hooks/useResumo';
 import { Skeleton } from '@/components/ui/skeleton';
 import { addMonths, cn, formatCurrency } from '@/lib/utils';
 
@@ -13,14 +13,10 @@ interface EvolucaoCompactaProps {
 
 /** Faixa de 6 meses em CSS puro (sem Recharts), ancorada na competência ativa. */
 export function EvolucaoCompacta({ competencia }: EvolucaoCompactaProps) {
-  const ano = Number(competencia.split('-')[0]);
   const meses = Array.from({ length: 6 }, (_, i) => addMonths(competencia, i - 5));
-  const precisaAnoAnterior = meses.some((m) => Number(m.split('-')[0]) !== ano);
+  const { data, isLoading } = useSerieMensal(meses[0], competencia);
 
-  const atual = useHistoricoAnual(ano);
-  const anterior = useHistoricoAnual(ano - 1, { enabled: precisaAnoAnterior });
-
-  if (atual.isLoading || (precisaAnoAnterior && anterior.isLoading)) {
+  if (isLoading) {
     return (
       <div className="rounded-2xl border bg-card p-4" aria-busy>
         <Skeleton className="h-4 w-32" />
@@ -29,9 +25,8 @@ export function EvolucaoCompacta({ competencia }: EvolucaoCompactaProps) {
     );
   }
 
-  const todos = [...(anterior.data?.meses ?? []), ...(atual.data?.meses ?? [])];
   const serie = meses.map((m) => {
-    const dado = todos.find((d) => d.competencia === m);
+    const dado = data?.find((d) => d.competencia === m);
     return {
       competencia: m,
       label: MES_LABELS[Number(m.split('-')[1]) - 1],

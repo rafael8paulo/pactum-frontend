@@ -1,7 +1,9 @@
-import { useContasRecorrentes } from '@/hooks/useContasRecorrentes';
-import { useFormasPagamento } from '@/hooks/useFormasPagamento';
-import { useHistoricoAnual } from '@/hooks/useResumo';
-import { useReceitas } from '@/hooks/useReceitas';
+import { useQuery } from '@tanstack/react-query';
+import { onboardingApi } from '@/lib/api/onboarding';
+import type { OnboardingStatusResponse } from '@/types/onboarding';
+
+/** Invalidar ao cadastrar ou remover forma de pagamento, receita ou conta recorrente. */
+export const ONBOARDING_KEY = ['onboarding'];
 
 export interface OnboardingStep {
   id: 'forma-pagamento' | 'renda' | 'contas-fixas';
@@ -10,7 +12,8 @@ export interface OnboardingStep {
 }
 
 export interface OnboardingStatus {
-  isLoading: boolean;
+  /** Falso enquanto carrega ou se a consulta falhar. */
+  disponivel: boolean;
   steps: OnboardingStep[];
   completed: number;
   total: number;
@@ -21,34 +24,31 @@ export interface OnboardingStatus {
  * Progresso do roteiro inicial derivado apenas dos dados do servidor —
  * nada é guardado no dispositivo, então é igual em qualquer aparelho.
  */
-export function useOnboardingStatus(competencia: string): OnboardingStatus {
-  const ano = Number(competencia.split('-')[0]);
-  const formas = useFormasPagamento();
-  const receitas = useReceitas(competencia);
-  const historico = useHistoricoAnual(ano);
-  const contas = useContasRecorrentes();
-
-  const isLoading =
-    formas.isLoading || receitas.isLoading || historico.isLoading || contas.isLoading;
-
-  const temRenda =
-    (receitas.data?.receitas.length ?? 0) > 0 ||
-    (historico.data?.meses.some((m) => m.totalReceitas > 0) ?? false);
+export function useOnboardingStatus(): OnboardingStatus {
+  const { data } = useQuery<OnboardingStatusResponse>({
+    queryKey: ONBOARDING_KEY,
+    queryFn: onboardingApi.status,
+    // Concluído, só muda por uma remoção, que invalida a consulta.
+    staleTime: ({ state }) =>
+      state.data && Object.values(state.data).every(Boolean) ? Infinity : 60 * 1000,
+  });
 
   const steps: OnboardingStep[] = [
     {
       id: 'forma-pagamento',
       label: 'Cadastrar forma de pagamento',
-      done: (formas.data?.formasPagamento.length ?? 0) > 0,
+      done: data?.formaPagamento ?? false,
     },
-    { id: 'renda', label: 'Informar sua renda mensal', done: temRenda },
-    {
-      id: 'contas-fixas',
-      label: 'Cadastrar contas fixas',
-      done: (contas.data?.contasRecorrentes.length ?? 0) > 0,
-    },
+    { id: 'renda', label: 'Informar sua renda mensal', done: data?.renda ?? false },
+    { id: 'contas-fixas', label: 'Cadastrar contas fixas', done: data?.contasFixas ?? false },
   ];
   const completed = steps.filter((s) => s.done).length;
 
-  return { isLoading, steps, completed, total: steps.length, isComplete: completed === steps.length };
+  return {
+    disponivel: data !== undefined,
+    steps,
+    completed,
+    total: steps.length,
+    isComplete: completed === steps.length,
+  };
 }

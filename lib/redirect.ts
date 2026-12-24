@@ -19,6 +19,13 @@ export function safeInternalPath(path: string | null | undefined): string | null
   return url.pathname + url.search + url.hash;
 }
 
+/** Login que volta à página atual depois; `null` se já estiver nele. Só no browser. */
+export function getLoginPath(): string | null {
+  const { pathname, search } = window.location;
+  if (pathname.startsWith('/login')) return null;
+  return `/login?redirect=${encodeURIComponent(pathname + search)}`;
+}
+
 /** Destino pós-login: rota pretendida (`?redirect=`) ou `/inicio`. Só no browser. */
 export function getPostLoginPath(): string {
   if (typeof window === 'undefined') return '/inicio';

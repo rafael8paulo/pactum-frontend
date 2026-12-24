@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { receitaApi } from '@/lib/api/receitas';
 import { getErrorMessage } from '@/lib/api/error';
+import { ONBOARDING_KEY } from '@/hooks/useOnboardingStatus';
 import type { CadastrarReceitaRequest, ListaReceitasResponse } from '@/types/receita';
 
 export function useReceitas(competencia: string) {
@@ -19,6 +20,7 @@ export function useCadastrarReceita() {
       queryClient.invalidateQueries({ queryKey: ['receitas'] });
       queryClient.invalidateQueries({ queryKey: ['resumo'] });
       queryClient.invalidateQueries({ queryKey: ['metas-economia'] });
+      queryClient.invalidateQueries({ queryKey: ONBOARDING_KEY });
       toast.success('Receita cadastrada com sucesso.', {
         duration: 6000,
         action: {
@@ -32,6 +34,7 @@ export function useCadastrarReceita() {
                 queryClient.invalidateQueries({ queryKey: ['receitas'] });
                 queryClient.invalidateQueries({ queryKey: ['resumo'] });
                 queryClient.invalidateQueries({ queryKey: ['metas-economia'] });
+                queryClient.invalidateQueries({ queryKey: ONBOARDING_KEY });
               });
           },
         },
@@ -68,6 +71,7 @@ export function useRemoverReceita() {
       queryClient.invalidateQueries({ queryKey: ['receitas'] });
       queryClient.invalidateQueries({ queryKey: ['resumo'] });
       queryClient.invalidateQueries({ queryKey: ['metas-economia'] });
+      queryClient.invalidateQueries({ queryKey: ONBOARDING_KEY });
       toast.success('Receita removida.');
     },
     onError: (error) => {

@@ -15,12 +15,12 @@ const ROW =
   'flex min-h-[48px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 export function SetupChecklist({ competencia }: SetupChecklistProps) {
-  const { isLoading, steps, completed, total, isComplete } = useOnboardingStatus(competencia);
+  const { disponivel, steps, completed, total, isComplete } = useOnboardingStatus();
   const { openQuickAdd } = useQuickAdd();
   const isDesktop = useMediaQuery('(min-width: 768px)');
 
   // Sem flicker: nada enquanto carrega; some de vez quando tudo está concluído.
-  if (isLoading || isComplete) return null;
+  if (!disponivel || isComplete) return null;
 
   function renderStep(step: OnboardingStep) {
     const content = (
