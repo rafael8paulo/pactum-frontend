@@ -19,6 +19,8 @@ export interface ProximaCobranca {
 
 export interface ListaProximasCobrancasResponse {
   proximasCobrancas: ProximaCobranca[];
+  quantidade: number;
+  total: number;
 }
 
 export interface HistoricoValor {
