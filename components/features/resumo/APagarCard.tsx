@@ -5,6 +5,11 @@ import { ArrowRight, Check } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { useAtualizarStatusDespesa, useDespesas } from '@/hooks/useDespesas';
+import {
+  estaVencida,
+  formatarVencimentoCurto,
+  ordenarAPagar,
+} from '@/lib/despesas/vencimento';
 import { STATUS_LABELS, STATUS_TEXT_CLASS } from '@/lib/lancamentos/constants';
 import { somar } from '@/lib/lancamentos/totais';
 import { cn, formatCurrency } from '@/lib/utils';
@@ -22,12 +27,7 @@ export function APagarCard({ competencia }: APagarCardProps) {
 
   if (isLoading) return <Skeleton className="h-[220px] w-full rounded-2xl" />;
 
-  const abertas = (data?.despesas ?? [])
-    .filter((d) => d.status !== 'PAGA')
-    .sort(
-      (a, b) =>
-        Number(a.status === 'AGENDADA') - Number(b.status === 'AGENDADA') || b.valor - a.valor
-    );
+  const abertas = ordenarAPagar(data?.despesas ?? []);
 
   return (
     <section aria-label="A pagar" className="rounded-2xl border bg-card p-5">
@@ -49,6 +49,7 @@ export function APagarCard({ competencia }: APagarCardProps) {
           {abertas.slice(0, MAXIMO_VISIVEL).map((despesa) => {
             const salvando =
               atualizarStatus.isPending && atualizarStatus.variables?.id === despesa.id;
+            const vencida = estaVencida(despesa);
             return (
               <li key={despesa.id} className="flex items-center gap-3">
                 <button
@@ -63,8 +64,15 @@ export function APagarCard({ competencia }: APagarCardProps) {
                 </button>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13px] font-semibold">{despesa.descricao}</span>
-                  <span className={cn('block text-xs font-medium', STATUS_TEXT_CLASS[despesa.status])}>
-                    {STATUS_LABELS[despesa.status]}
+                  <span
+                    className={cn(
+                      'block text-xs font-medium',
+                      vencida ? 'text-neg' : STATUS_TEXT_CLASS[despesa.status]
+                    )}
+                  >
+                    {vencida ? 'Vencida' : STATUS_LABELS[despesa.status]}
+                    {despesa.dataVencimento &&
+                      ` · Venc. ${formatarVencimentoCurto(despesa.dataVencimento)}`}
                   </span>
                 </span>
                 <span className="shrink-0 font-numeric text-sm font-semibold tabular-nums">

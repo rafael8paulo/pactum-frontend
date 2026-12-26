@@ -9,6 +9,7 @@ import {
   STATUS_TEXT_CLASS,
   getCategoriaMeta,
 } from '@/lib/lancamentos/constants';
+import { estaVencida, formatarVencimentoCurto } from '@/lib/despesas/vencimento';
 import type { LancamentoItem } from '@/lib/lancamentos/item';
 
 /** Deslocamento horizontal (px) a partir do qual o gesto é confirmado. */
@@ -48,7 +49,10 @@ export function TxRow({ item, contexto, onOpen, onMarcarPaga }: TxRowProps) {
     trackTouch: swipeEnabled,
   });
 
-  const meta = [categoria.label, contexto].filter(Boolean).join(' · ');
+  // o vencimento vem primeiro para não ser cortado pelo truncamento
+  const vencimento = item.dataVencimento && `Venc. ${formatarVencimentoCurto(item.dataVencimento)}`;
+  const meta = [vencimento, categoria.label, contexto].filter(Boolean).join(' · ');
+  const vencida = estaVencida(item);
 
   return (
     <div className="relative overflow-hidden">
@@ -95,8 +99,13 @@ export function TxRow({ item, contexto, onOpen, onMarcarPaga }: TxRowProps) {
               {formatCurrency(item.valor)}
             </span>
             {item.status && (
-              <span className={cn('block text-xs font-medium', STATUS_TEXT_CLASS[item.status])}>
-                {STATUS_LABELS[item.status]}
+              <span
+                className={cn(
+                  'block text-xs font-medium',
+                  vencida ? 'text-neg' : STATUS_TEXT_CLASS[item.status]
+                )}
+              >
+                {vencida ? 'Vencida' : STATUS_LABELS[item.status]}
               </span>
             )}
           </span>

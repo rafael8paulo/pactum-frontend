@@ -28,6 +28,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Spinner } from '@/components/ui/spinner';
 import { MonthSheet } from '@/components/features/layout/MonthSheet';
 import { despesaSchema } from '@/components/features/despesas/DespesaForm';
+import { VencimentoField } from '@/components/features/despesas/VencimentoField';
 import { receitaSchema } from '@/components/features/receitas/ReceitaForm';
 import { useCadastrarDespesa } from '@/hooks/useDespesas';
 import { useCadastrarReceita } from '@/hooks/useReceitas';
@@ -38,6 +39,7 @@ import {
   STATUS_ORDER,
   type TipoLancamento,
 } from '@/lib/lancamentos/constants';
+import { montarDespesaRequest } from '@/lib/despesas/vencimento';
 import { formatCompetencia, getCurrentCompetencia } from '@/lib/utils';
 import type { CategoriaDespesa, StatusDespesa } from '@/types/despesa';
 import type { CategoriaReceita } from '@/types/receita';
@@ -50,6 +52,8 @@ interface QuickAddValues {
   categoria: string;
   status: StatusDespesa;
   competencia: string;
+  /** Só despesa. `null` = o usuário não mexeu no campo. */
+  dataVencimento: string | null;
 }
 
 const CATEGORIA_PADRAO = 'OUTROS';
@@ -86,6 +90,7 @@ export function QuickAddSheet() {
       categoria: CATEGORIA_PADRAO,
       status: 'PENDENTE',
       competencia: competenciaAtiva,
+      dataVencimento: null,
     },
   });
 
@@ -100,6 +105,7 @@ export function QuickAddSheet() {
       categoria: CATEGORIA_PADRAO,
       status: 'PENDENTE',
       competencia: competenciaAtiva,
+      dataVencimento: null,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
@@ -128,20 +134,21 @@ export function QuickAddSheet() {
         setOpen(false);
         return;
       }
-      // registro em sequência: mantém tipo, categoria e competência
-      form.reset({ ...form.getValues(), descricao: '', valor: 0 });
+      // registro em sequência: mantém tipo, categoria e competência; o vencimento volta ao padrão
+      form.reset({ ...form.getValues(), descricao: '', valor: 0, dataVencimento: null });
       setValorKey((k) => k + 1);
     };
 
     if (tipo === 'despesa') {
       cadastrarDespesa.mutate(
-        {
+        montarDespesaRequest({
           descricao: values.descricao,
           valor: values.valor,
           categoria: values.categoria as CategoriaDespesa,
           status: values.status,
           competencia: values.competencia,
-        },
+          dataVencimento: values.dataVencimento,
+        }),
         { onSuccess }
       );
     } else {
@@ -296,6 +303,8 @@ export function QuickAddSheet() {
                 </span>
                 <span className="font-medium capitalize">{formatCompetencia(competencia)}</span>
               </button>
+
+              {tipo === 'despesa' && <VencimentoField inputClassName="h-11" />}
             </div>
 
             <div className="flex flex-col gap-2 border-t bg-background p-4">

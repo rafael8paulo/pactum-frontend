@@ -11,6 +11,8 @@ async function prepararMes(page: Page) {
   await criarDespesaViaApi(page.request, { descricao: 'Aluguel', valor: 300, status: 'PENDENTE' });
   await criarDespesaViaApi(page.request, { descricao: 'Água', valor: 50, status: 'AGENDADA' });
   await criarDespesaViaApi(page.request, { descricao: 'Internet', valor: 100, status: 'PAGA' });
+  // O cache salvo no login não conhece o que foi criado pela API.
+  await page.addInitScript(() => window.localStorage.removeItem('pactum-query-cache'));
 }
 
 const semRolagemHorizontal = (page: Page) =>

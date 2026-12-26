@@ -8,6 +8,7 @@ import type {
   DespesaFilters,
   ListaDespesasResponse,
   StatusDespesa,
+  VencimentoPadraoResponse,
 } from '@/types/despesa';
 
 const DURACAO_TOAST_DESFAZER = 6000;
@@ -16,6 +17,20 @@ export function useDespesas(competencia: string, filters?: DespesaFilters) {
   return useQuery<ListaDespesasResponse>({
     queryKey: ['despesas', competencia, filters],
     queryFn: () => despesaApi.listar(competencia, filters),
+  });
+}
+
+export function useVencimentoPadrao(
+  competencia: string,
+  contaRecorrenteId: string | null | undefined,
+  enabled: boolean
+) {
+  return useQuery<VencimentoPadraoResponse>({
+    queryKey: ['vencimento-padrao', competencia, contaRecorrenteId ?? null],
+    queryFn: () => despesaApi.vencimentoPadrao(competencia, contaRecorrenteId),
+    enabled,
+    // o dia da conta pode mudar entre uma abertura e outra do formulário
+    gcTime: 0,
   });
 }
 

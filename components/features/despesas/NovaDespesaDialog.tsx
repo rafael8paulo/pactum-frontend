@@ -10,8 +10,8 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { DespesaForm } from './DespesaForm';
-import type { DespesaFormValues } from './DespesaForm';
 import { useCadastrarDespesa } from '@/hooks/useDespesas';
+import type { CadastrarDespesaRequest } from '@/types/despesa';
 
 interface NovaDespesaDialogProps {
   competenciaAtual: string;
@@ -21,7 +21,7 @@ export function NovaDespesaDialog({ competenciaAtual }: NovaDespesaDialogProps) 
   const [open, setOpen] = useState(false);
   const cadastrar = useCadastrarDespesa();
 
-  function handleSubmit(values: DespesaFormValues) {
+  function handleSubmit(values: CadastrarDespesaRequest) {
     cadastrar.mutate(values, {
       onSuccess: () => setOpen(false),
     });
@@ -32,7 +32,7 @@ export function NovaDespesaDialog({ competenciaAtual }: NovaDespesaDialogProps) 
       <DialogTrigger asChild>
         <Button>Nova Despesa</Button>
       </DialogTrigger>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-h-[90dvh] max-w-md overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Nova Despesa</DialogTitle>
         </DialogHeader>

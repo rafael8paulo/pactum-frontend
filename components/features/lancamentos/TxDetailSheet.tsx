@@ -23,7 +23,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { SegmentedControl } from '@/components/ui/segmented-control';
-import { DespesaForm, type DespesaFormValues } from '@/components/features/despesas/DespesaForm';
+import { DespesaForm } from '@/components/features/despesas/DespesaForm';
 import { ReceitaForm, type ReceitaFormValues } from '@/components/features/receitas/ReceitaForm';
 import {
   useAtualizarDespesa,
@@ -37,8 +37,9 @@ import {
   STATUS_ORDER,
   getCategoriaMeta,
 } from '@/lib/lancamentos/constants';
+import { estaVencida, formatarVencimento } from '@/lib/despesas/vencimento';
 import type { LancamentoItem } from '@/lib/lancamentos/item';
-import type { CategoriaDespesa, StatusDespesa } from '@/types/despesa';
+import type { CadastrarDespesaRequest, CategoriaDespesa, StatusDespesa } from '@/types/despesa';
 import type { CategoriaReceita } from '@/types/receita';
 
 interface TxDetailSheetProps {
@@ -79,7 +80,7 @@ export function TxDetailSheet({ item, open, onOpenChange, contexto }: TxDetailSh
     });
   }
 
-  function handleEditDespesa(values: DespesaFormValues) {
+  function handleEditDespesa(values: CadastrarDespesaRequest) {
     if (!item) return;
     atualizarDespesa.mutate(
       { id: item.id, data: values },
@@ -120,6 +121,7 @@ export function TxDetailSheet({ item, open, onOpenChange, contexto }: TxDetailSh
             item.tipo === 'despesa' ? (
               <DespesaForm
                 hideCompetencia
+                despesaAtual={item}
                 defaultValues={{
                   descricao: item.descricao,
                   valor: item.valor,
@@ -154,6 +156,17 @@ export function TxDetailSheet({ item, open, onOpenChange, contexto }: TxDetailSh
                 <dd className="text-right">{categoria.label}</dd>
                 <dt className="text-muted-foreground">Competência</dt>
                 <dd className="text-right capitalize">{formatCompetencia(item.competencia)}</dd>
+                {item.dataVencimento && (
+                  <>
+                    <dt className="text-muted-foreground">Vencimento</dt>
+                    <dd className="text-right">
+                      {formatarVencimento(item.dataVencimento)}
+                      {estaVencida(item) && (
+                        <span className="font-semibold text-neg"> · Vencida</span>
+                      )}
+                    </dd>
+                  </>
+                )}
                 <dt className="text-muted-foreground">Origem</dt>
                 <dd className="text-right">
                   {item.contaRecorrenteId

@@ -11,9 +11,8 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { DespesaForm } from './DespesaForm';
-import type { DespesaFormValues } from './DespesaForm';
 import { useAtualizarDespesa } from '@/hooks/useDespesas';
-import type { Despesa } from '@/types/despesa';
+import type { CadastrarDespesaRequest, Despesa } from '@/types/despesa';
 
 interface EditarDespesaDialogProps {
   despesa: Despesa;
@@ -23,7 +22,7 @@ export function EditarDespesaDialog({ despesa }: EditarDespesaDialogProps) {
   const [open, setOpen] = useState(false);
   const atualizar = useAtualizarDespesa();
 
-  function handleSubmit(values: DespesaFormValues) {
+  function handleSubmit(values: CadastrarDespesaRequest) {
     atualizar.mutate(
       { id: despesa.id, data: values },
       { onSuccess: () => setOpen(false) },
@@ -43,11 +42,12 @@ export function EditarDespesaDialog({ despesa }: EditarDespesaDialogProps) {
           <Pencil className="h-4 w-4" />
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-h-[90dvh] max-w-md overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Editar Despesa</DialogTitle>
         </DialogHeader>
         <DespesaForm
+          despesaAtual={despesa}
           defaultValues={{
             descricao: despesa.descricao,
             valor: despesa.valor,

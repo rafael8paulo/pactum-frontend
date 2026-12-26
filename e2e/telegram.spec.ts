@@ -34,3 +34,19 @@ test('sem bot configurado informa a indisponibilidade e não oferece conectar', 
   await expect(page.getByText('Integração indisponível')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Conectar' })).toHaveCount(0);
 });
+
+test('a tela informa os avisos de contas a vencer, antes e depois de conectar', async ({ page }) => {
+  const telegram = await simularTelegram(page);
+  await page.goto('/mais/telegram');
+  await expect(page.getByText('Telegram não conectado')).toBeVisible();
+  const conteudo = page.getByRole('main');
+  await expect(conteudo).toContainText('meta');
+  await expect(conteudo).toContainText('contas a vencer');
+  await expect(conteudo).toContainText(/descrições.*valores.*passam pelos servidores do Telegram/);
+
+  telegram.concluirConexao();
+  await page.reload();
+  await expect(page.getByText('Telegram conectado')).toBeVisible();
+  await expect(conteudo).toContainText(/meta.*contas a vencer/);
+  await expect(conteudo).toContainText(/descrições.*valores.*passam pelo Telegram/);
+});

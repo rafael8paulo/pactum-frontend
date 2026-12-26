@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { TableCell, TableRow } from '@/components/ui/table';
+import { estaVencida, formatarVencimento } from '@/lib/despesas/vencimento';
 import {
   STATUS_BADGE_CLASS,
   STATUS_LABELS,
@@ -25,6 +26,8 @@ interface DespesaLinhaProps {
   detalhe: string | null;
   /** Telas estreitas: o status vai para baixo do valor, no lugar da coluna própria. */
   compacta: boolean;
+  /** Telas largas: o vencimento tem coluna própria; nas demais, fica sob a descrição. */
+  colunaVencimento: boolean;
   isSelecionada: boolean;
   isSalvandoStatus: boolean;
   isRemovendo: boolean;
@@ -37,6 +40,7 @@ export function DespesaLinha({
   despesa,
   detalhe,
   compacta,
+  colunaVencimento,
   isSelecionada,
   isSalvandoStatus,
   isRemovendo,
@@ -47,6 +51,9 @@ export function DespesaLinha({
   const categoria = getCategoriaMeta('despesa', despesa.categoria);
   const Icon = categoria.icon;
   const emAberto = despesa.status !== 'PAGA';
+  const vencimento = despesa.dataVencimento && formatarVencimento(despesa.dataVencimento);
+  const vencida = estaVencida(despesa);
+  const vencimentoNaDescricao = !colunaVencimento && !!vencimento;
 
   const identificacao = (
     <>
@@ -58,6 +65,13 @@ export function DespesaLinha({
       </span>
       <span className="min-w-0">
         <span className="block truncate text-sm font-semibold">{despesa.descricao}</span>
+        {/* data e "Vencida" nunca truncam: quebram a linha se faltar espaço */}
+        {vencimentoNaDescricao && (
+          <span className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
+            <span className="whitespace-nowrap tabular-nums">Venc. {vencimento}</span>{' '}
+            {vencida && <span className="whitespace-nowrap font-semibold text-neg">Vencida</span>}
+          </span>
+        )}
         <span
           className={cn(
             'block truncate text-xs text-muted-foreground',
@@ -119,6 +133,12 @@ export function DespesaLinha({
         {categoria.label}
       </TableCell>
       {!compacta && <TableCell className="w-32 py-2.5">{seletorStatus}</TableCell>}
+      {colunaVencimento && (
+        <TableCell className="w-28 whitespace-nowrap py-2.5 tabular-nums text-muted-foreground">
+          {vencimento ?? '—'}
+          {vencida && <span className="block text-xs font-semibold text-neg">Vencida</span>}
+        </TableCell>
+      )}
       <TableCell className="w-32 whitespace-nowrap py-2.5 text-right font-numeric font-bold tabular-nums">
         {formatCurrency(despesa.valor)}
         {compacta && <div className="mt-1 flex justify-end">{seletorStatus}</div>}

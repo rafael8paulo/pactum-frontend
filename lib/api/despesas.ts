@@ -4,6 +4,7 @@ import type {
   CadastrarDespesaRequest,
   ListaDespesasResponse,
   DespesaFilters,
+  VencimentoPadraoResponse,
 } from '@/types/despesa';
 
 export const despesaApi = {
@@ -11,6 +12,13 @@ export const despesaApi = {
     api
       .get<ListaDespesasResponse>('/api/v1/despesas', {
         params: { competencia, ...filters },
+      })
+      .then((r) => r.data),
+
+  vencimentoPadrao: (competencia: string, contaRecorrenteId?: string | null) =>
+    api
+      .get<VencimentoPadraoResponse>('/api/v1/despesas/vencimento-padrao', {
+        params: { competencia, contaRecorrenteId: contaRecorrenteId ?? undefined },
       })
       .then((r) => r.data),
 

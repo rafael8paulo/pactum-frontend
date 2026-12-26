@@ -80,7 +80,8 @@ export function TelegramView() {
         <p className="font-semibold">Telegram conectado</p>
         <p className="text-sm text-muted-foreground">
           {data.conectadoEm && `Desde ${formatarData(data.conectadoEm)}. `}
-          Você recebe no chat os avisos sobre a sua meta de economia.
+          Você recebe no chat os avisos sobre a sua meta de economia e sobre contas a vencer. As
+          descrições e os valores dessas contas passam pelo Telegram.
         </p>
         {botaoDesconectar}
       </>
@@ -107,10 +108,11 @@ export function TelegramView() {
         <p className="font-semibold">Telegram não conectado</p>
         <p className="text-sm text-muted-foreground">
           Receba um aviso quando o saldo do mês ficar abaixo da meta, quando voltar a alcançá-la e no
-          fechamento do mês.
+          fechamento do mês, além de avisos de contas a vencer.
         </p>
         <p className="text-sm text-muted-foreground">
-          As metas e os valores passam pelos servidores do Telegram, sem criptografia ponta a ponta.
+          As metas, as descrições das contas e os valores passam pelos servidores do Telegram, sem
+          criptografia ponta a ponta.
         </p>
         <Button className="h-11" onClick={() => gerar.mutate()} disabled={gerar.isPending}>
           {gerar.isPending ? <Spinner size="sm" /> : 'Conectar'}
@@ -130,7 +132,7 @@ export function TelegramView() {
           <AlertDialogHeader>
             <AlertDialogTitle>Desconectar o Telegram?</AlertDialogTitle>
             <AlertDialogDescription>
-              Você deixará de receber os avisos sobre a meta neste chat.
+              Você deixará de receber os avisos sobre a meta e as contas a vencer neste chat.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
