@@ -8,12 +8,14 @@ import { TableSkeleton } from '@/components/features/layout/TableSkeleton';
 import { AdicionarLancamentoAction } from '@/components/features/lancamentos/AdicionarLancamentoAction';
 import { LancamentosToolbar } from '@/components/features/lancamentos/LancamentosToolbar';
 import { PainelCategorias } from '@/components/features/lancamentos/PainelCategorias';
+import { SortButton } from '@/components/features/shared/SortButton';
 import { SortableTableHead } from '@/components/features/shared/SortableTableHead';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useContextoLancamento } from '@/hooks/useContextoLancamento';
 import { useAtualizarStatusDespesa, useDespesas, useRemoverDespesa } from '@/hooks/useDespesas';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useSortableData } from '@/hooks/useSortableData';
+import { compararVencimento } from '@/lib/despesas/vencimento';
 import { correspondeBusca } from '@/lib/lancamentos/busca';
 import { STATUS_LABELS_PLURAL, STATUS_ORDER, STATUS_TEXT_CLASS } from '@/lib/lancamentos/constants';
 import { fromDespesa } from '@/lib/lancamentos/item';
@@ -40,6 +42,9 @@ export function DespesaDesktopView({ competencia, filters }: DespesaDesktopViewP
   const remover = useRemoverDespesa();
   const contextoDe = useContextoLancamento();
   const compacta = useMediaQuery('(min-width: 1024px)') === false;
+  // Abaixo disso, uma coluna própria espremeria a descrição: o vencimento vai para baixo dela.
+  const colunaVencimento = useMediaQuery('(min-width: 1600px)') === true;
+  const colunas = 4 + (compacta ? 0 : 1) + (colunaVencimento ? 1 : 0);
 
   const [busca, setBusca] = useState('');
   const [selecionadaId, setSelecionadaId] = useState<string | null>(null);
@@ -47,14 +52,17 @@ export function DespesaDesktopView({ competencia, filters }: DespesaDesktopViewP
 
   const visiveis = useMemo(
     () =>
-      (lista.data?.despesas ?? []).filter(
-        (d) => (!statusFiltro || d.status === statusFiltro) && correspondeBusca(d.descricao, busca)
-      ),
+      (lista.data?.despesas ?? [])
+        .filter(
+          (d) => (!statusFiltro || d.status === statusFiltro) && correspondeBusca(d.descricao, busca)
+        )
+        // ordem base: desempata pela descrição a ordenação estável aplicada por cima
+        .sort(compararVencimento),
     [lista.data, statusFiltro, busca]
   );
   const { sortedData, sortConfig, requestSort } = useSortableData<Despesa>(visiveis, {
-    key: 'valor',
-    direction: 'desc',
+    key: 'dataVencimento',
+    direction: 'asc',
   });
 
   const todas = mes.data?.despesas ?? [];
@@ -111,12 +119,24 @@ export function DespesaDesktopView({ competencia, filters }: DespesaDesktopViewP
         <Table>
           <TableHeader>
             <TableRow>
-              <SortableTableHead<Despesa>
-                label="Descrição"
-                sortKey="descricao"
-                sortConfig={sortConfig}
-                onSort={requestSort}
-              />
+              <TableHead>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <SortButton<Despesa>
+                    label="Descrição"
+                    sortKey="descricao"
+                    sortConfig={sortConfig}
+                    onSort={requestSort}
+                  />
+                  {!colunaVencimento && (
+                    <SortButton<Despesa>
+                      label="Vencimento"
+                      sortKey="dataVencimento"
+                      sortConfig={sortConfig}
+                      onSort={requestSort}
+                    />
+                  )}
+                </div>
+              </TableHead>
               <SortableTableHead<Despesa>
                 label="Categoria"
                 sortKey="categoria"
@@ -125,6 +145,14 @@ export function DespesaDesktopView({ competencia, filters }: DespesaDesktopViewP
                 className="hidden min-[1400px]:table-cell"
               />
               {!compacta && <TableHead>Status</TableHead>}
+              {colunaVencimento && (
+                <SortableTableHead<Despesa>
+                  label="Vencimento"
+                  sortKey="dataVencimento"
+                  sortConfig={sortConfig}
+                  onSort={requestSort}
+                />
+              )}
               <SortableTableHead<Despesa>
                 label="Valor"
                 sortKey="valor"
@@ -144,7 +172,7 @@ export function DespesaDesktopView({ competencia, filters }: DespesaDesktopViewP
               <TableBody key={status} aria-label={STATUS_LABELS_PLURAL[status]}>
                 <TableRow className="bg-muted/50 hover:bg-muted/50">
                   <TableCell
-                    colSpan={compacta ? 4 : 5}
+                    colSpan={colunas}
                     className={cn('py-2 text-xs font-bold', STATUS_TEXT_CLASS[status])}
                   >
                     <div className="flex justify-between gap-2">
@@ -163,6 +191,7 @@ export function DespesaDesktopView({ competencia, filters }: DespesaDesktopViewP
                     despesa={despesa}
                     detalhe={detalheDe(despesa)}
                     compacta={compacta}
+                    colunaVencimento={colunaVencimento}
                     isSelecionada={selecionada?.id === despesa.id}
                     isSalvandoStatus={isSalvando(despesa.id)}
                     isRemovendo={removendoId === despesa.id}

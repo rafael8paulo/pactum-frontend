@@ -12,6 +12,10 @@ export interface LancamentoItem {
   status?: StatusDespesa;
   contaRecorrenteId?: string | null;
   data?: string | null;
+  /** Só despesas. Não usar `data`: ela muda o agrupamento para dias. */
+  dataVencimento?: string;
+  vencida?: boolean;
+  vencimentoAutomatico?: boolean;
 }
 
 export function fromDespesa(d: Despesa): LancamentoItem {
@@ -25,6 +29,9 @@ export function fromDespesa(d: Despesa): LancamentoItem {
     status: d.status,
     contaRecorrenteId: d.contaRecorrenteId,
     data: d.data,
+    dataVencimento: d.dataVencimento,
+    vencida: d.vencida,
+    vencimentoAutomatico: d.vencimentoAutomatico,
   };
 }
 

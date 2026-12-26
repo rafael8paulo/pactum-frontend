@@ -23,7 +23,9 @@ import {
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import type { StatusDespesa, CategoriaDespesa } from '@/types/despesa';
+import { montarDespesaRequest, type VencimentoAtual } from '@/lib/despesas/vencimento';
+import type { CadastrarDespesaRequest, StatusDespesa, CategoriaDespesa } from '@/types/despesa';
+import { VencimentoField } from './VencimentoField';
 
 export const despesaSchema = z.object({
   descricao: textoObrigatorio('Descrição é obrigatória'),
@@ -39,6 +41,8 @@ export const despesaSchema = z.object({
   ] as [CategoriaDespesa, ...CategoriaDespesa[]]),
   status: z.enum(['PAGA', 'PENDENTE', 'AGENDADA'] as [StatusDespesa, ...StatusDespesa[]]),
   competencia: competenciaSchema,
+  /** `null` = o usuário não mexeu no campo. */
+  dataVencimento: z.string().nullable().optional(),
 });
 
 export type DespesaFormValues = z.infer<typeof despesaSchema>;
@@ -61,13 +65,21 @@ const STATUS: { value: StatusDespesa; label: string }[] = [
 
 interface DespesaFormProps {
   defaultValues?: Partial<DespesaFormValues>;
-  onSubmit: (values: DespesaFormValues) => void;
+  onSubmit: (data: CadastrarDespesaRequest) => void;
+  /** Despesa em edição; ausente na criação. */
+  despesaAtual?: VencimentoAtual & { contaRecorrenteId?: string | null };
   isPending: boolean;
   /** Mobile: a competência vem do contexto e não é digitada. */
   hideCompetencia?: boolean;
 }
 
-export function DespesaForm({ defaultValues, onSubmit, isPending, hideCompetencia = false }: DespesaFormProps) {
+export function DespesaForm({
+  defaultValues,
+  onSubmit,
+  isPending,
+  despesaAtual,
+  hideCompetencia = false,
+}: DespesaFormProps) {
   const form = useForm<DespesaFormValues>({
     resolver: zodResolver(despesaSchema),
     defaultValues: {
@@ -76,13 +88,17 @@ export function DespesaForm({ defaultValues, onSubmit, isPending, hideCompetenci
       categoria: 'OUTROS',
       status: 'PENDENTE',
       competencia: '',
+      dataVencimento: null,
       ...defaultValues,
     },
   });
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <form
+        onSubmit={form.handleSubmit((values) => onSubmit(montarDespesaRequest(values)))}
+        className="space-y-4"
+      >
         <FormField
           control={form.control}
           name="descricao"
@@ -182,6 +198,8 @@ export function DespesaForm({ defaultValues, onSubmit, isPending, hideCompetenci
             )}
           />
         )}
+
+        <VencimentoField atual={despesaAtual} contaRecorrenteId={despesaAtual?.contaRecorrenteId} />
 
         <Button type="submit" disabled={isPending} className="w-full">
           {isPending ? <Spinner size="sm" /> : 'Salvar'}

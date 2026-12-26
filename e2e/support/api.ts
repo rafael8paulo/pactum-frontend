@@ -28,7 +28,13 @@ async function criarViaApi(request: APIRequestContext, recurso: string, data: ob
 /** Cria dados de apoio direto na API, usando a sessão do contexto de teste. */
 export async function criarDespesaViaApi(
   request: APIRequestContext,
-  dados: { descricao: string; valor: number; status: 'PENDENTE' | 'AGENDADA' | 'PAGA' }
+  dados: {
+    descricao: string;
+    valor: number;
+    status: 'PENDENTE' | 'AGENDADA' | 'PAGA';
+    competencia?: string;
+    dataVencimento?: string;
+  }
 ) {
   await criarViaApi(request, 'despesas', { categoria: 'OUTROS', ...dados });
 }
@@ -49,7 +55,12 @@ export function competenciaRelativa(deslocamento: number): string {
 
 export async function criarContaRecorrenteViaApi(
   request: APIRequestContext,
-  dados: { descricao: string; valorPadrao: number; competenciaInicio: string }
+  dados: {
+    descricao: string;
+    valorPadrao: number;
+    competenciaInicio: string;
+    diaVencimento?: number;
+  }
 ) {
   const resposta = await request.post(`${API_URL}/api/v1/contas-recorrentes`, {
     headers: await cabecalhoCsrf(request),
