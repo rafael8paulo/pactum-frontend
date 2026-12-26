@@ -5,9 +5,8 @@ import { GerarLancamentosButton } from '@/components/features/contas-recorrentes
 import { ContaRecorrenteTable } from '@/components/features/contas-recorrentes/ContaRecorrenteTable';
 import { ResumoAssinaturasCards } from '@/components/features/contas-recorrentes/ResumoAssinaturasCards';
 import { AssinaturasPorFormaPagamentoList } from '@/components/features/contas-recorrentes/AssinaturasPorFormaPagamentoList';
-import { ProximasCobrancasBanner } from '@/components/features/contas-recorrentes/ProximasCobrancasBanner';
+import { ProximasCobrancasCard } from '@/components/features/contas-recorrentes/ProximasCobrancasCard';
 import { RecorrentesResumoMobile } from '@/components/features/contas-recorrentes/RecorrentesResumoMobile';
-import { ProximasCobrancasStrip } from '@/components/features/contas-recorrentes/ProximasCobrancasStrip';
 import type {
   ContaRecorrenteFilters as FiltersType,
   StatusContaRecorrente,
@@ -35,17 +34,16 @@ export default async function RecorrentesPage({ searchParams }: RecorrentesPageP
         </div>
       </div>
 
-      {/* Mobile: card único + faixa de próximas cobranças */}
-      <div className="space-y-4 px-4 md:hidden">
-        <RecorrentesResumoMobile />
-        <ProximasCobrancasStrip />
-      </div>
-
-      {/* Desktop: três cards */}
-      <div className="hidden grid-cols-1 gap-4 sm:grid-cols-3 md:grid">
-        <ResumoAssinaturasCards />
-        <AssinaturasPorFormaPagamentoList />
-        <ProximasCobrancasBanner />
+      {/* Um só quadro de cobranças nas duas larguras, para haver um único estado de prazo. */}
+      <div className="grid grid-cols-1 gap-4 px-4 md:grid-cols-2 md:px-0 lg:grid-cols-3">
+        <div className="md:hidden">
+          <RecorrentesResumoMobile />
+        </div>
+        <div className="hidden md:contents">
+          <ResumoAssinaturasCards />
+          <AssinaturasPorFormaPagamentoList />
+        </div>
+        <ProximasCobrancasCard className="md:col-span-2 lg:col-span-1" />
       </div>
 
       <div className="flex flex-col gap-3 px-4 md:flex-row md:items-center md:justify-between md:px-0">
