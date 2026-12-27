@@ -130,7 +130,7 @@ export function useResumoAssinaturas() {
   });
 }
 
-export function useProximasCobrancas(dias?: number) {
+export function useProximasCobrancas(dias: number) {
   return useQuery<ListaProximasCobrancasResponse>({
     queryKey: ['contas-recorrentes', 'proximas-cobrancas', dias],
     queryFn: () => contaRecorrenteApi.consultarProximasCobrancas(dias),
